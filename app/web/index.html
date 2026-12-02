@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger API — démo active-active</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --ink: #12202f;
+    --muted: #607085;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --green: #147a4b;
+    --green-bg: #e9f8ef;
+    --blue: #1d4ed8;
+    --blue-bg: #eef4ff;
+    --orange: #b45309;
+    --orange-bg: #fff7ed;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --shadow: 0 10px 30px rgba(18, 32, 47, .07);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --surface: #111a2b;
+      --surface-2: #0e1727;
+      --ink: #e8eef8;
+      --muted: #94a3b8;
+      --line: #24324a;
+      --line-strong: #334155;
+      --green: #4ade80;
+      --green-bg: #0d2a1c;
+      --blue: #93c5fd;
+      --blue-bg: #11213d;
+      --orange: #fdba74;
+      --orange-bg: #2a1a0c;
+      --purple: #c4b5fd;
+      --purple-bg: #201533;
+      --red: #fca5a5;
+      --red-bg: #2a1113;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); }
+  .wrap { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+
+  header.hero {
+    background:
+      radial-gradient(900px 420px at 15% -10%, rgba(37, 99, 235, .16), transparent 60%),
+      radial-gradient(700px 360px at 90% 0%, rgba(20, 122, 75, .14), transparent 55%),
+      var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 44px 0 38px;
+  }
+  .eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--green); margin-bottom: 10px;
+  }
+  h1 { margin: 0; font-size: clamp(30px, 4.6vw, 52px); line-height: 1.04; letter-spacing: -.03em; }
+  h1 span { color: var(--blue); }
+  .lede { max-width: 760px; margin: 16px 0 0; color: var(--muted); font-size: 17px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--ink);
+    font-size: 13px; font-weight: 600;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(20,122,75,.12); }
+  .dot.blue { background: var(--blue); box-shadow: 0 0 0 4px rgba(29,78,216,.12); }
+  .dot.purple { background: var(--purple); box-shadow: 0 0 0 4px rgba(109,40,217,.12); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .btn, .linkbtn {
+    appearance: none; border: 1px solid transparent; border-radius: 10px;
+    padding: 10px 16px; font: inherit; font-weight: 650; font-size: 14px;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn.primary:hover { box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+  .btn.green { background: var(--green); color: #fff; }
+  .btn.blue { background: var(--blue); color: #fff; }
+  .btn.ghost { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+  .btn.ghost:hover { background: var(--surface-2); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+  .linkbtn { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
+
+  main { padding: 30px 0 60px; }
+  .notice {
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 1px solid var(--line); background: var(--surface);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 22px;
+    color: var(--muted); font-size: 14px; box-shadow: var(--shadow);
+  }
+  .notice strong { color: var(--ink); }
+
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+  .card {
+    grid-column: span 6;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 22px; box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .card.wide { grid-column: span 12; }
+  .card h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -.01em; }
+  .card .hint { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; text-transform: uppercase; }
+  .pill.green { color: var(--green); background: var(--green-bg); }
+  .pill.blue { color: var(--blue); background: var(--blue-bg); }
+  .pill.orange { color: var(--orange); background: var(--orange-bg); }
+  .pill.purple { color: var(--purple); background: var(--purple-bg); }
+
+  .accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .account {
+    border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2);
+    padding: 14px; min-width: 0;
+  }
+  .account .name { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .account .balance { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .account .id { margin-top: 6px; font: 11px/1.4 var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .row + .row { margin-top: 12px; }
+  label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 650; color: var(--muted); }
+  input[type=number] {
+    width: 140px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    color: var(--ink); font: inherit; font-variant-numeric: tabular-nums;
+  }
+  input[type=number]:focus, .btn:focus-visible, a:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--blue) 35%, transparent); outline-offset: 2px;
+  }
+  .divider { height: 1px; background: var(--line); margin: 18px 0; }
+  .session-out {
+    border: 1px dashed var(--line-strong); border-radius: 12px; padding: 12px 14px;
+    background: var(--surface-2); font-size: 13.5px; color: var(--muted);
+    display: grid; gap: 4px;
+  }
+  .session-out b { color: var(--ink); }
+  .session-out code { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+
+  .arch img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+  .arch .caption { margin-top: 10px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+  .tech { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tech span { font-size: 12px; font-weight: 650; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); }
+
+  .console {
+    background: #0b1220; border-color: #1e293b; color: #dbeafe; padding: 0; overflow: hidden;
+  }
+  .console .console-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-bottom: 1px solid #1e293b; color: #93a4bd;
+    font: 12px/1 var(--mono);
+  }
+  .console .console-head span { color: #4ade80; }
+  .console pre {
+    margin: 0; padding: 14px 16px; max-height: 300px; overflow: auto;
+    font: 12.5px/1.55 var(--mono); color: #cfe0f5; white-space: pre-wrap; word-break: break-word;
+  }
+  .log-line { margin: 0 0 6px; }
+  .log-line .t { color: #64748b; }
+  .log-line.ok .k { color: #4ade80; }
+  .log-line.err .k { color: #fca5a5; }
+  .log-line.info .k { color: #93c5fd; }
+  .log-line .k { font-weight: 700; }
+  .log-line .p { color: #8ea4c1; }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+
+  @media (max-width: 860px) {
+    .card { grid-column: span 12; }
+    header.hero { padding: 32px 0 28px; }
+    .accounts { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Projet 001 · AWS Architect Pro</div>
+    <h1>Ledger API <span>active-active</span></h1>
+    <p class="lede">
+      Démo interactive d'un registre transactionnel : comptes, transferts ACID idempotents,
+      sessions avec cache. Cette page prouve le fonctionnement de l'API ; l'architecture AWS
+      multi-région est décrite dans Terraform et visualisée plus bas.
+    </p>
+    <div class="badges">
+      <span class="badge"><span class="dot" id="live-dot"></span><span id="live-label">Connexion…</span></span>
+      <span class="badge"><span class="dot blue"></span>Région <b id="badge-region">—</b></span>
+      <span class="badge"><span class="dot purple"></span>Stockage <b id="badge-store">—</b></span>
+      <span class="badge"><span class="dot"></span>Cache <b id="badge-cache">—</b></span>
+    </div>
+    <div class="hero-actions">
+      <button class="btn primary" id="run-scenario">Lancer le scénario complet</button>
+      <a class="btn ghost" href="#demo">Tester l'API</a>
+      <a class="btn ghost" href="/architecture.svg" target="_blank" rel="noopener">Voir l'architecture AWS</a>
+      <a class="btn ghost" id="repo-link" href="https://github.com/JourapresJour/projet-001-aws-active-active" target="_blank" rel="noopener">Code source GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="demo">
+  <div class="notice">
+    <div>
+      <strong>Démo en ligne gratuite.</strong>
+      Elle tourne sur PostgreSQL + Redis managés pour rester à 0 €. La version AWS du projet
+      utilise Route 53, CloudFront, EKS, Aurora DSQL et ElastiCache ; elle est déployable via
+      Terraform et une démo réelle de 3 h coûte environ 3–4 €.
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Comptes & transferts</h2>
+          <p class="hint">Crée deux comptes, puis transfère de l'argent. La clé d'idempotence empêche tout double débit.</p>
+        </div>
+        <span class="pill green">ACID</span>
+      </div>
+
+      <div class="accounts">
+        <div class="account">
+          <div class="name">Alice</div>
+          <div class="balance" id="alice-balance">—</div>
+          <div class="id" id="alice-id">compte non créé</div>
+        </div>
+        <div class="account">
+          <div class="name">Bob</div>
+          <div class="balance" id="bob-balance">—</div>
+          <div class="id" id="bob-id">compte non créé</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn green" id="create-alice">Créer Alice · 1 000 €</button>
+        <button class="btn green" id="create-bob">Créer Bob · 500 €</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <label class="field">Montant (€)
+          <input type="number" id="amount" value="25" min="1" step="1" inputmode="numeric">
+        </label>
+        <button class="btn primary" id="transfer" disabled>Transférer Alice → Bob</button>
+        <button class="btn ghost" id="replay" disabled>Rejouer le dernier</button>
+      </div>
+      <p class="hint" style="margin:12px 0 0" id="idem-note">Aucun transfert encore envoyé.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Sessions & cache</h2>
+          <p class="hint">La session est persistée puis mise en cache. La seconde lecture doit revenir de Redis.</p>
+        </div>
+        <span class="pill purple">CACHE</span>
+      </div>
+
+      <div class="row">
+        <button class="btn blue" id="create-session">Créer une session</button>
+        <button class="btn ghost" id="read-session" disabled>Lire la session</button>
+        <button class="btn ghost" id="read-session-again" disabled>Relire</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="session-out" id="session-out">
+        <div>Aucune session pour le moment.</div>
+        <div class="hint" style="margin:0">Crée une session pour voir le chemin de lecture.</div>
+      </div>
+    </section>
+
+    <section class="card wide arch">
+      <div class="card-head">
+        <div>
+          <h2>Architecture AWS cible</h2>
+          <p class="hint">Deux régions actives, DSQL appairé avec région témoin, ElastiCache régional, edge CloudFront.</p>
+        </div>
+        <span class="pill orange">AWS</span>
+      </div>
+      <img src="/architecture.svg" alt="Schéma de l'architecture AWS active-active du projet 001">
+      <div class="caption">
+        <span>Route 53 · CloudFront · VPC · EKS · Aurora DSQL · ElastiCache</span>
+        <a href="/architecture.svg" target="_blank" rel="noopener">Ouvrir le schéma</a>
+      </div>
+      <div class="tech">
+        <span>2 régions actives</span><span>cohérence forte</span><span>réplication DSQL + témoin</span>
+        <span>p99 edge/cache &lt; 20 ms</span><span>transferts idempotents</span>
+      </div>
+    </section>
+
+    <section class="card wide console">
+      <div class="console-head"><span>● journal de la démo</span><span>requêtes réelles · API + PostgreSQL + Redis</span></div>
+      <pre id="console"></pre>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Projet 001 — plateforme transactionnelle mondiale active-active.</span>
+    <span>Démo applicative gratuite · infrastructure AWS dans Terraform.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const state = { alice: null, bob: null, lastTransferKey: null, sessionId: null, sessionReads: 0 };
+  const $ = (id) => document.getElementById(id);
+  const consoleEl = $('console');
+
+  const fmt = (cents) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format((cents || 0) / 100);
+
+  function newKey() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'demo-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  }
+
+  function log(kind, title, payload) {
+    const line = document.createElement('div');
+    line.className = 'log-line ' + kind;
+    const time = new Date().toLocaleTimeString('fr-FR', { hour12: false });
+    let text = `<span class="t">${time}</span> <span class="k">${kind.toUpperCase()}</span> <span>${escapeHtml(title)}</span>`;
+    if (payload !== undefined) {
+      text += `\n<span class="p">${escapeHtml(JSON.stringify(payload, null, 2))}</span>`;
+    }
+    line.innerHTML = text;
+    consoleEl.appendChild(line);
+    while (consoleEl.children.length > 40) consoleEl.removeChild(consoleEl.firstChild);
+    consoleEl.scrollTop = consoleEl.scrollHeight;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, options);
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
+    if (!res.ok) {
+      const message = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+      const err = new Error(message);
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function setBadge(id, value) { $(id).textContent = value || '—'; }
+
+  async function boot() {
+    try {
+      const [info, ready] = await Promise.all([
+        api('/api/v1/info'),
+        api('/readyz').catch(e => ({ status: 'unavailable', error: e.message }))
+      ]);
+      setBadge('badge-region', info.region);
+      setBadge('badge-store', info.store);
+      setBadge('badge-cache', info.cache);
+      $('live-label').textContent = ready.status === 'ready' ? 'API en ligne' : ('API dégradée : ' + (ready.status || '?'));
+      $('live-dot').style.background = ready.status === 'ready' ? 'var(--green)' : 'var(--orange)';
+      log('info', 'API connectée', { region: info.region, store: info.store, cache: info.cache, ready: ready.status });
+    } catch (e) {
+      $('live-label').textContent = 'API indisponible';
+      $('live-dot').style.background = 'var(--red)';
+      log('err', 'Connexion impossible : ' + e.message);
+    }
+  }
+
+  function renderAccounts() {
+    const a = state.alice, b = state.bob;
+    $('alice-balance').textContent = a ? fmt(a.balance_cents) : '—';
+    $('bob-balance').textContent = b ? fmt(b.balance_cents) : '—';
+    $('alice-id').textContent = a ? a.id : 'compte non créé';
+    $('bob-id').textContent = b ? b.id : 'compte non créé';
+    $('transfer').disabled = !(a && b);
+    $('replay').disabled = !(state.lastTransferKey && a && b);
+    if (state.lastTransferKey) {
+      $('idem-note').textContent = 'Dernière clé : ' + state.lastTransferKey + ' — « Rejouer » renvoie le même transfert sans redébiter.';
+    }
+  }
+
+  async function createAccount(which) {
+    const btn = $(which === 'alice' ? 'create-alice' : 'create-bob');
+    btn.disabled = true;
+    try {
+      const owner = which;
+      const cents = which === 'alice' ? 100000 : 50000;
+      const data = await api('/api/v1/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ owner, initial_balance_cents: cents })
+      });
+      state[which] = data;
+      renderAccounts();
+      log('ok', 'Compte ' + owner + ' créé', { id: data.id, balance_cents: data.balance_cents });
+    } catch (e) {
+      log('err', 'Création du compte impossible : ' + e.message, e.data);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function refreshAccounts() {
+    if (!state.alice || !state.bob) return;
+    const [a, b] = await Promise.all([
+      api('/api/v1/accounts/' + encodeURIComponent(state.alice.id)),
+      api('/api/v1/accounts/' + encodeURIComponent(state.bob.id))
+    ]);
+    state.alice = a; state.bob = b;
+    renderAccounts();
+  }
+
+  async function transfer(useLastKey) {
+    if (!state.alice || !state.bob) return;
+    const amount = Math.max(1, Math.round(Number($('amount').value || 0) * 100));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      log('err', 'Montant invalide');
+      return;
+    }
+    const key = useLastKey && state.lastTransferKey ? state.lastTransferKey : newKey();
+    if (!useLastKey) state.lastTransferKey = key;
+
+    $('transfer').disabled = true;
+    $('replay').disabled = true;
+    try {
+      const data = await api('/api/v1/transfers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+        body: JSON.stringify({
+          from_account: state.alice.id,
+          to_account: state.bob.id,
+          amount_cents: amount
+        })
+      });
+      const replay = data.idempotent_replay;
+      log(replay ? 'info' : 'ok', replay ? 'Rejeu idempotent : aucun nouveau débit' : 'Transfert validé', {
+        transfer_id: data.transfer && data.transfer.id,
+        amount_cents: amount,
+        idempotency_key: key,
+        replay: replay
+      });
+      await refreshAccounts();
+    } catch (e) {
+      log('err', 'Transfert refusé : ' + e.message, e.data);
+    } finally {
+      renderAccounts();
+    }
+  }
+
+  async function createSession() {
+    try {
+      const data = await api('/api/v1/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject: 'linkedin-demo-user' })
+      });
+      state.sessionId = data.session.id;
+      state.sessionReads = 0;
+      $('read-session').disabled = false;
+      $('read-session-again').disabled = false;
+      $('session-out').innerHTML = `<div>Session <b>${escapeHtml(state.sessionId)}</b> créée.</div>
+        <div><code>expire : ${escapeHtml(data.session.expires_at)}</code></div>`;
+      log('ok', 'Session créée', { id: state.sessionId, region: data.session.region, cache: data.cache });
+    } catch (e) {
+      log('err', 'Création de session impossible : ' + e.message, e.data);
+    }
+  }
+
+  async function readSession() {
+    if (!state.sessionId) return;
+    state.sessionReads += 1;
+    try {
+      const data = await api('/api/v1/sessions/' + encodeURIComponent(state.sessionId));
+      $('session-out').innerHTML = `<div>Lecture #${state.sessionReads} — source <b>${escapeHtml(data.source)}</b></div>
+        <div><code>${escapeHtml(data.session.id)}</code></div>
+        <div>expire : <code>${escapeHtml(data.session.expires_at)}</code></div>`;
+      log(data.source === 'redis' ? 'ok' : 'info', 'Session lue depuis ' + data.source, {
+        id: data.session.id, source: data.source, read: state.sessionReads
+      });
+    } catch (e) {
+      log('err', 'Lecture de session impossible : ' + e.message, e.data);
+    }
+  }
+
+  async function runScenario() {
+    const btn = $('run-scenario');
+    btn.disabled = true;
+    try {
+      if (!state.alice) {
+        state.alice = await api('/api/v1/accounts', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ owner: 'alice', initial_balance_cents: 100000 })
+        });
+        log('ok', 'Compte alice créé', { id: state.alice.id, balance_cents: state.alice.balance_cents });
+      }
+      if (!state.bob) {
+        state.bob = await api('/api/v1/accounts', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ owner: 'bob', initial_balance_cents: 50000 })
+        });
+        log('ok', 'Compte bob créé', { id: state.bob.id, balance_cents: state.bob.balance_cents });
+      }
+      renderAccounts();
+
+      const key = newKey();
+      state.lastTransferKey = key;
+      const t = await api('/api/v1/transfers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+        body: JSON.stringify({
+          from_account: state.alice.id,
+          to_account: state.bob.id,
+          amount_cents: 2500
+        })
+      });
+      log('ok', 'Transfert de 25 € validé', { transfer_id: t.transfer.id, replay: t.idempotent_replay, key });
+      await refreshAccounts();
+
+      const s = await api('/api/v1/sessions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject: 'linkedin-demo-user' })
+      });
+      state.sessionId = s.session.id;
+      state.sessionReads = 0;
+      $('read-session').disabled = false;
+      $('read-session-again').disabled = false;
+      log('ok', 'Session créée', { id: state.sessionId, cache: s.cache });
+
+      await readSession();
+      await new Promise(r => setTimeout(r, 200));
+      await readSession();
+      log('info', 'Scénario complet terminé — regarde les soldes et le cache.');
+    } catch (e) {
+      log('err', 'Scénario interrompu : ' + e.message, e.data);
+    } finally {
+      btn.disabled = false;
+      renderAccounts();
+    }
+  }
+
+  $('run-scenario').addEventListener('click', runScenario);
+  if (new URLSearchParams(location.search).get('auto') === '1') {
+    setTimeout(runScenario, 700);
+  }
+  $('create-alice').addEventListener('click', () => createAccount('alice'));
+  $('create-bob').addEventListener('click', () => createAccount('bob'));
+  $('transfer').addEventListener('click', () => transfer(false));
+  $('replay').addEventListener('click', () => transfer(true));
+  $('create-session').addEventListener('click', createSession);
+  $('read-session').addEventListener('click', readSession);
+  $('read-session-again').addEventListener('click', readSession);
+
+  boot();
+})();
+</script>
+</body>
+</html>

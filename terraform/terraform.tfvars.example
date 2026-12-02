@@ -1,0 +1,37 @@
+# Copier ce fichier en terraform.tfvars et adapter.
+# Sans domaine (demo rapide) : laisser domain_name vide.
+# Avec domaine : renseigner domain_name, puis deleguer les nameservers
+# affiches par `terraform output route53.nameservers` chez le registrar.
+
+project_name = "projet001"
+environment  = "dev"
+
+primary_region   = "us-east-1"
+secondary_region = "us-west-2"
+witness_region   = "us-east-2" # troisieme region, distincte des deux peers
+
+vpc_cidr_primary   = "10.0.0.0/16"
+vpc_cidr_secondary = "10.1.0.0/16"
+
+domain_name = ""
+# route53_zone_id = "Z0123456789ABCDEFGHIJ" # si la zone existe deja
+
+kubernetes_version = "1.36"
+
+node_instance_types = ["t3.medium"]
+node_desired_size   = 2
+node_min_size       = 2
+node_max_size       = 4
+
+# Restreindre a votre IP publique pour kubectl. 0.0.0.0/0 = demo uniquement.
+eks_public_access_cidrs = ["0.0.0.0/0"]
+
+# false = destruction possible sans manipulation manuelle.
+dsql_deletion_protection = false
+
+cloudfront_price_class = "PriceClass_100"
+app_replicas           = 3
+
+tags = {
+  Owner = "votre-nom"
+}

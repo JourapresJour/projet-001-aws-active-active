@@ -1,0 +1,27 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+backend.tf
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Application / build
+app/bin/
+app/.env
+k8s/generated/
+
+# Outils locaux
+.tools/
+*.pem
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

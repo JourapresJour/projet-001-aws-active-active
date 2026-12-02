@@ -1,0 +1,15 @@
+# Backend S3 pour un usage en equipe.
+# 1. Creer le bucket (versioning + chiffrement) et, si besoin, une table
+#    DynamoDB de verrouillage.
+# 2. Copier ce fichier en backend.tf et adapter les valeurs.
+# 3. terraform init -migrate-state
+
+terraform {
+  backend "s3" {
+    bucket       = "mon-bucket-tfstate"
+    key          = "projet001/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}

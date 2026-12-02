@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" width="1600" height="1120" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture active-active multi-région — Projet 001</title>
+  <desc id="desc">Route 53, CloudFront, deux VPC régionaux avec EKS et ElastiCache, Aurora DSQL appairé avec région témoin.</desc>
+  <defs>
+    <style>
+      .title { font: 700 28px/1.2 "Segoe UI", Arial, sans-serif; fill: #16202c; }
+      .subtitle { font: 400 15px/1.3 "Segoe UI", Arial, sans-serif; fill: #5b6673; }
+      .panel-title { font: 700 19px/1.2 "Segoe UI", Arial, sans-serif; fill: #16202c; }
+      .zone-label { font: 600 13px/1.2 "Segoe UI", Arial, sans-serif; fill: #6a7684; letter-spacing: .04em; }
+      .box-title { font: 700 16px/1.2 "Segoe UI", Arial, sans-serif; fill: #16202c; }
+      .box-sub { font: 400 12.5px/1.3 "Segoe UI", Arial, sans-serif; fill: #5b6673; }
+      .small { font: 400 12px/1.3 "Segoe UI", Arial, sans-serif; fill: #5b6673; }
+      .label { font: 600 12.5px/1.2 "Segoe UI", Arial, sans-serif; fill: #2c3a49; }
+      .tiny { font: 600 11px/1.2 "Segoe UI", Arial, sans-serif; fill: #6a7684; }
+      .flow { font: 700 13px/1 "Segoe UI", Arial, sans-serif; fill: #ffffff; }
+    </style>
+
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2c3a49"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1f6feb"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
+    </marker>
+
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1b2733" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1120" fill="#f6f8fb"/>
+
+  <text x="40" y="48" class="title">Plateforme transactionnelle mondiale — active-active multi-région</text>
+  <text x="40" y="74" class="subtitle">Projet 001 · Route 53 · CloudFront · VPC · EKS · Aurora DSQL · ElastiCache</text>
+
+  <!-- Légende -->
+  <g transform="translate(1245,36)">
+    <rect x="0" y="0" width="315" height="150" rx="12" fill="#ffffff" stroke="#dbe2ea"/>
+    <text x="16" y="24" class="zone-label">LÉGENDE</text>
+    <line x1="16" y1="46" x2="66" y2="46" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+    <text x="78" y="50" class="small">Requête utilisateur (web)</text>
+    <line x1="16" y1="74" x2="66" y2="74" stroke="#1f6feb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-blue)"/>
+    <text x="78" y="78" class="small">DNS latence API</text>
+    <line x1="16" y1="102" x2="66" y2="102" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-orange)"/>
+    <text x="78" y="106" class="small">Origine / failover CloudFront</text>
+    <line x1="16" y1="130" x2="66" y2="130" stroke="#7c3aed" stroke-width="3" marker-end="url(#arrow-purple)"/>
+    <text x="78" y="134" class="small">Réplication DSQL (peer + témoin)</text>
+  </g>
+
+  <!-- Utilisateurs -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="96" width="190" height="86" rx="14" fill="#ffffff" stroke="#dbe2ea"/>
+  </g>
+  <text x="60" y="128" class="box-title">Utilisateurs</text>
+  <text x="60" y="150" class="box-sub">Web / mobile, monde entier</text>
+  <text x="60" y="168" class="small">p99 edge &amp; cache &lt; 20 ms</text>
+
+  <!-- Route 53 -->
+  <g filter="url(#shadow)">
+    <rect x="290" y="86" width="380" height="106" rx="14" fill="#fff7ed" stroke="#fdba74"/>
+  </g>
+  <rect x="290" y="86" width="9" height="106" rx="4" fill="#ff9900"/>
+  <text x="316" y="118" class="box-title">Route 53</text>
+  <text x="316" y="141" class="box-sub">app.exemple.com → CloudFront (A/AAAA)</text>
+  <text x="316" y="160" class="box-sub">api.exemple.com → ALB régionaux,</text>
+  <text x="316" y="177" class="box-sub">records latence + health checks ELB</text>
+
+  <line x1="230" y1="139" x2="284" y2="139" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+
+  <!-- CloudFront -->
+  <g filter="url(#shadow)">
+    <rect x="290" y="268" width="380" height="112" rx="14" fill="#f5f3ff" stroke="#c4b5fd"/>
+  </g>
+  <rect x="290" y="268" width="9" height="112" rx="4" fill="#7c3aed"/>
+  <text x="316" y="300" class="box-title">CloudFront</text>
+  <text x="316" y="323" class="box-sub">Edge TLS, cache, WAF-ready</text>
+  <text x="316" y="342" class="box-sub">Origin group : ALB us-east-1 (primaire)</text>
+  <text x="316" y="359" class="box-sub">puis us-west-2 (failover 5xx/timeout)</text>
+
+  <line x1="480" y1="192" x2="480" y2="262" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+  <text x="492" y="232" class="label">app.exemple.com</text>
+
+  <!-- Route 53 latence -->
+  <g filter="url(#shadow)">
+    <rect x="880" y="96" width="330" height="86" rx="14" fill="#eff6ff" stroke="#bfdbfe"/>
+  </g>
+  <rect x="880" y="96" width="9" height="86" rx="4" fill="#1f6feb"/>
+  <text x="906" y="126" class="box-title">Routage latence API</text>
+  <text x="906" y="149" class="box-sub">api.exemple.com → ALB le plus proche</text>
+  <text x="906" y="168" class="box-sub">evaluate_target_health = true</text>
+
+  <path d="M 670 139 H 860" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-blue)"/>
+
+  <!-- Panneaux régions -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="430" width="740" height="530" rx="18" fill="#ffffff" stroke="#dbe2ea"/>
+    <rect x="820" y="430" width="740" height="530" rx="18" fill="#ffffff" stroke="#dbe2ea"/>
+  </g>
+
+  <text x="64" y="466" class="panel-title">us-east-1 · région active (primaire)</text>
+  <text x="844" y="466" class="panel-title">us-west-2 · région active (secondaire)</text>
+
+  <!-- VPC primary -->
+  <rect x="60" y="486" width="700" height="454" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="8 6"/>
+  <text x="78" y="510" class="zone-label">VPC 10.0.0.0/16 · 2 AZ · endpoints privés</text>
+
+  <!-- Public subnet primary -->
+  <rect x="82" y="524" width="656" height="86" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-dasharray="6 5"/>
+  <text x="98" y="544" class="zone-label">SOUS-RÉSEAU PUBLIC</text>
+  <g filter="url(#shadow)">
+    <rect x="200" y="540" width="430" height="58" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  </g>
+  <text x="220" y="563" class="box-title">ALB public</text>
+  <text x="220" y="583" class="box-sub">:443 API (TLS) · :80 CloudFront (prefix list) · health /healthz</text>
+
+  <!-- Private subnet primary -->
+  <rect x="82" y="626" width="656" height="296" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-dasharray="6 5"/>
+  <text x="98" y="646" class="zone-label">SOUS-RÉSEAUX PRIVÉS · 2 AZ</text>
+
+  <g filter="url(#shadow)">
+    <rect x="100" y="662" width="360" height="238" rx="12" fill="#ffffff" stroke="#86efac"/>
+  </g>
+  <text x="120" y="690" class="box-title">EKS · ledger-api</text>
+  <text x="120" y="710" class="box-sub">3 pods, anti-affinité de zone</text>
+  <text x="120" y="728" class="box-sub">Pod Identity → IAM (DSQL)</text>
+
+  <rect x="120" y="746" width="96" height="62" rx="8" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="137" y="772" class="tiny">POD</text>
+  <text x="132" y="790" class="small">api-1</text>
+  <rect x="228" y="746" width="96" height="62" rx="8" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="245" y="772" class="tiny">POD</text>
+  <text x="240" y="790" class="small">api-2</text>
+  <rect x="336" y="746" width="96" height="62" rx="8" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="353" y="772" class="tiny">POD</text>
+  <text x="348" y="790" class="small">api-3</text>
+  <text x="120" y="838" class="small">Sessions : DSQL (vérité) + cache local Redis</text>
+  <text x="120" y="858" class="small">Transferts : transaction ACID, retry OCC</text>
+
+  <g filter="url(#shadow)">
+    <rect x="492" y="662" width="228" height="96" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+  </g>
+  <text x="512" y="690" class="box-title">ElastiCache Serverless</text>
+  <text x="512" y="711" class="box-sub">Valkey · TLS · sessions</text>
+  <text x="512" y="730" class="box-sub">lecture locale ultra-rapide</text>
+
+  <g filter="url(#shadow)">
+    <rect x="492" y="792" width="228" height="96" rx="12" fill="#faf5ff" stroke="#d8b4fe"/>
+  </g>
+  <text x="512" y="820" class="box-title">Aurora DSQL · peer</text>
+  <text x="512" y="841" class="box-sub">endpoint régional privé</text>
+  <text x="512" y="860" class="box-sub">cohérence forte, sans serveur</text>
+
+  <line x1="415" y1="570" x2="415" y2="656" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+  <text x="428" y="616" class="label">NodePort 30080</text>
+
+  <path d="M 460 806 H 486" fill="none" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+  <text x="466" y="798" class="tiny">6379</text>
+
+  <path d="M 460 840 H 486" fill="none" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+  <text x="466" y="878" class="tiny">5432</text>
+
+  <!-- VPC secondary -->
+  <rect x="840" y="486" width="700" height="454" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="8 6"/>
+  <text x="858" y="510" class="zone-label">VPC 10.1.0.0/16 · 2 AZ · endpoints privés</text>
+
+  <rect x="862" y="524" width="656" height="86" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-dasharray="6 5"/>
+  <text x="878" y="544" class="zone-label">SOUS-RÉSEAU PUBLIC</text>
+  <g filter="url(#shadow)">
+    <rect x="980" y="540" width="430" height="58" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  </g>
+  <text x="1000" y="563" class="box-title">ALB public</text>
+  <text x="1000" y="583" class="box-sub">:443 API (TLS) · :80 CloudFront (prefix list) · health /healthz</text>
+
+  <rect x="862" y="626" width="656" height="296" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-dasharray="6 5"/>
+  <text x="878" y="646" class="zone-label">SOUS-RÉSEAUX PRIVÉS · 2 AZ</text>
+
+  <g filter="url(#shadow)">
+    <rect x="880" y="662" width="360" height="238" rx="12" fill="#ffffff" stroke="#86efac"/>
+  </g>
+  <text x="900" y="690" class="box-title">EKS · ledger-api</text>
+  <text x="900" y="710" class="box-sub">3 pods, anti-affinité de zone</text>
+  <text x="900" y="728" class="box-sub">Pod Identity → IAM (DSQL)</text>
+
+  <rect x="900" y="746" width="96" height="62" rx="8" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="917" y="772" class="tiny">POD</text>
+  <text x="912" y="790" class="small">api-1</text>
+  <rect x="1008" y="746" width="96" height="62" rx="8" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="1025" y="772" class="tiny">POD</text>
+  <text x="1020" y="790" class="small">api-2</text>
+  <rect x="1116" y="746" width="96" height="62" rx="8" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="1133" y="772" class="tiny">POD</text>
+  <text x="1128" y="790" class="small">api-3</text>
+  <text x="900" y="838" class="small">Sessions : DSQL (vérité) + cache local Redis</text>
+  <text x="900" y="858" class="small">Transferts : transaction ACID, retry OCC</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1272" y="662" width="228" height="96" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+  </g>
+  <text x="1292" y="690" class="box-title">ElastiCache Serverless</text>
+  <text x="1292" y="711" class="box-sub">Valkey · TLS · sessions</text>
+  <text x="1292" y="730" class="box-sub">lecture locale ultra-rapide</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1272" y="792" width="228" height="96" rx="12" fill="#faf5ff" stroke="#d8b4fe"/>
+  </g>
+  <text x="1292" y="820" class="box-title">Aurora DSQL · peer</text>
+  <text x="1292" y="841" class="box-sub">endpoint régional privé</text>
+  <text x="1292" y="860" class="box-sub">cohérence forte, sans serveur</text>
+
+  <line x1="1195" y1="570" x2="1195" y2="656" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+  <text x="1208" y="616" class="label">NodePort 30080</text>
+
+  <path d="M 1240 806 H 1266" fill="none" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+  <text x="1246" y="798" class="tiny">6379</text>
+  <path d="M 1240 840 H 1266" fill="none" stroke="#2c3a49" stroke-width="2.5" marker-end="url(#arrow-dark)"/>
+  <text x="1246" y="878" class="tiny">5432</text>
+
+  <!-- Flux CloudFront vers ALB -->
+  <path d="M 480 380 V 536" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-orange)"/>
+  <text x="494" y="424" class="label">origine primaire</text>
+  <path d="M 670 320 H 800 V 480 H 1200 V 536" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-orange)"/>
+  <text x="690" y="306" class="label">failover 5xx / timeout</text>
+
+  <!-- Flux latence vers ALB -->
+  <path d="M 1045 182 V 390 H 700 V 569 H 638" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-blue)"/>
+  <path d="M 1045 390 H 1500 V 569 H 1418" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-blue)"/>
+  <text x="850" y="382" class="label">ALB le plus proche</text>
+
+  <!-- DSQL peering -->
+  <path d="M 720 840 H 860" fill="none" stroke="#7c3aed" stroke-width="4" marker-end="url(#arrow-purple)" marker-start="url(#arrow-purple)"/>
+  <rect x="728" y="816" width="124" height="24" rx="12" fill="#faf5ff" stroke="#d8b4fe"/>
+  <text x="748" y="832" class="tiny">ACTIVE-ACTIVE</text>
+  <text x="742" y="884" class="small">une base logique · OCC · forte cohérence</text>
+
+  <!-- Témoin -->
+  <g filter="url(#shadow)">
+    <rect x="700" y="1006" width="200" height="72" rx="12" fill="#fdf2f8" stroke="#f9a8d4"/>
+  </g>
+  <text x="720" y="1033" class="box-title">us-east-2 · témoin</text>
+  <text x="720" y="1055" class="box-sub">quorum DSQL, anti-split-brain</text>
+
+  <path d="M 606 888 C 606 950, 700 972, 770 1002" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrow-purple)"/>
+  <path d="M 1470 888 C 1470 950, 1200 972, 830 1002" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrow-purple)"/>
+
+  <!-- Numéros de flux -->
+  <g>
+    <circle cx="252" cy="139" r="13" fill="#16202c"/><text x="247" y="144" class="flow">1</text>
+    <circle cx="480" cy="228" r="13" fill="#16202c"/><text x="475" y="233" class="flow">2</text>
+    <circle cx="760" cy="139" r="13" fill="#1f6feb"/><text x="755" y="144" class="flow">3</text>
+    <circle cx="424" cy="612" r="13" fill="#16202c"/><text x="419" y="617" class="flow">4</text>
+    <circle cx="474" cy="762" r="13" fill="#7c3aed"/><text x="469" y="767" class="flow">5</text>
+    <circle cx="474" cy="824" r="13" fill="#7c3aed"/><text x="469" y="829" class="flow">6</text>
+  </g>
+</svg>

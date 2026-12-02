@@ -1,0 +1,37 @@
+# Profil "démo courte" (~3 heures), à copier en terraform.tfvars.
+# Objectif : valider l'architecture réelle pour ~3-4 EUR, puis détruire.
+# Ne pas laisser tourner : ~18-25 EUR par jour.
+
+project_name = "projet001"
+environment  = "dev"
+
+primary_region   = "us-east-1"
+secondary_region = "us-west-2"
+witness_region   = "us-east-2"
+
+vpc_cidr_primary   = "10.0.0.0/16"
+vpc_cidr_secondary = "10.1.0.0/16"
+
+# Pas de domaine : évite l'attente de validation ACM et les coûts DNS.
+domain_name = ""
+
+kubernetes_version = "1.36"
+
+# Nœuds minimaux : suffisant pour l'API de démo et les addons EKS.
+node_instance_types = ["t3.small"]
+node_desired_size   = 2
+node_min_size       = 2
+node_max_size       = 2
+
+# Démo : restreindre idéalement à votre IP publique.
+eks_public_access_cidrs = ["0.0.0.0/0"]
+
+dsql_deletion_protection = false
+
+cloudfront_price_class = "PriceClass_100"
+app_replicas           = 2
+
+tags = {
+  Owner  = "demo"
+  Budget = "demo-3h"
+}

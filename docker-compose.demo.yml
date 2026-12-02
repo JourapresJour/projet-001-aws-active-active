@@ -1,0 +1,45 @@
+# Démo locale gratuite : API + PostgreSQL + Redis.
+# Usage : docker compose -f docker-compose.demo.yml up --build
+# Puis   : http://localhost:8080
+#
+# Ce mode n'utilise PAS AWS : il sert à montrer le fonctionnement de l'API
+# et de l'interface. L'infrastructure EKS/DSQL/ElastiCache est dans Terraform.
+name: projet001-demo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+      POSTGRES_DB: ledger
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  api:
+    build: ./app
+    environment:
+      DATABASE_URL: postgres://ledger:ledger@postgres:5432/ledger?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      APP_REGION: local
+      PORT: "8080"
+      SESSION_TTL: 30m
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  pgdata:
