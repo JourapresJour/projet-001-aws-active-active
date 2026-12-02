@@ -1,7 +1,5 @@
 # Projet 001 — Plateforme transactionnelle mondiale active-active
 
-[![CI](https://github.com/JourapresJour/projet-001-aws-active-active/actions/workflows/ci.yml/badge.svg)](https://github.com/JourapresJour/projet-001-aws-active-active/actions/workflows/ci.yml)
-
 > **Niveau :** Architect Pro
 > **Défi :** garantir une cohérence transactionnelle sans conflit multi-région
 > tout en maintenant une latence p99 sous les 20 ms.
@@ -54,7 +52,6 @@ Détail des appels : [docs/api.md](docs/api.md).
 ```text
 projet-001/
 ├── README.md                     <- ce fichier
-├── .github/workflows/ci.yml      <- build Go + terraform validate (gratuit)
 ├── docs/
 │   ├── architecture.md           <- conception détaillée, flux, compromis
 │   ├── runbook.md                <- déploiement, vérifications, incidents
