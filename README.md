@@ -59,7 +59,8 @@ projet-001/
 │   ├── runbook.md                <- déploiement, vérifications, incidents
 │   ├── cost-estimate.md          <- ordre de grandeur des coûts
 │   ├── budget-demo.md            <- mode 0 €, démo 3 h, checklist destruction
-│   ├── deploy-free-demo.md       <- démo en ligne gratuite (Render/Neon/Upstash)
+│   ├── deploy-free-demo.md       <- démo en ligne gratuite (Render)
+│   ├── playbook-reprise.md       <- méthode réutilisable pour les autres projets
 │   ├── api.md                    <- contrat HTTP et exemples curl
 │   └── diagrams/architecture.svg
 ├── terraform/                    <- infrastructure complète
@@ -292,3 +293,14 @@ surveiller au premier `apply` sont listés dans
 - **p99 < 20 ms** : atteignable sur les lectures cache et les écritures locales
   non conflictuelles ; un commit inter-région DSQL paie le RTT WAN. La nuance
   est détaillée dans [docs/architecture.md](docs/architecture.md).
+
+---
+
+## 10. Reprise pour les autres projets
+
+La méthode complète (structure, validation, GitHub, démo Render gratuite,
+post LinkedIn, budget, checklist) est dans
+[docs/playbook-reprise.md](docs/playbook-reprise.md).
+
+Copie du playbook à la racine du workspace :
+`C:\Users\citro\Downloads\AWSProject\PLAYBOOK-REPRISE-PROJETS.md`.
