@@ -1,7 +1,23 @@
 # Render Blueprint : démo en ligne gratuite de l'API.
-# Les secrets DATABASE_URL (Neon/Postgres) et REDIS_URL (Upstash/Redis) sont
-# saisis dans le dashboard Render, jamais dans ce fichier.
+# Render crée aussi le PostgreSQL et le Redis (Key Value) gratuits.
+# Aucun secret à saisir : les URLs sont injectées par Render.
+databases:
+  - name: projet001-db
+    databaseName: ledger
+    user: ledger
+    plan: free
+    region: oregon
+    postgresMajorVersion: "16"
+
 services:
+  - type: keyvalue
+    name: projet001-redis
+    plan: free
+    region: oregon
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+    persistenceMode: "off"
+
   - type: web
     name: projet001-ledger-demo
     runtime: docker
@@ -13,9 +29,14 @@ services:
     autoDeploy: true
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: projet001-db
+          property: connectionString
       - key: REDIS_URL
-        sync: false
+        fromService:
+          type: keyvalue
+          name: projet001-redis
+          property: connectionString
       - key: APP_REGION
         value: demo
       - key: SESSION_TTL

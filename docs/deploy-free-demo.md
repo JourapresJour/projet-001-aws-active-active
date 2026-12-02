@@ -27,39 +27,45 @@ docker compose -f docker-compose.demo.yml down -v
 
 ---
 
-## Option B — En ligne permanent, 0 € (Render + Neon + Upstash)
+## Option B — En ligne permanent, 0 € (Render uniquement)
 
-### 1. Base PostgreSQL gratuite — Neon
+Le fichier `render.yaml` crée **en un seul Blueprint** :
 
-1. Créer un compte sur <https://neon.tech>.
-2. Créer un projet (région proche de toi).
-3. Copier la **connection string** `postgresql://...` et vérifier qu'elle
-   contient `sslmode=require`.
+- un service web Docker gratuit (`projet001-ledger-demo`) ;
+- un PostgreSQL gratuit (`projet001-db`) ;
+- un Redis gratuit (`projet001-redis`, Key Value).
 
-### 2. Redis gratuit — Upstash
+Les URLs sont injectées automatiquement : **aucun secret à copier**.
 
-1. Créer un compte sur <https://upstash.com>.
-2. Créer une base Redis (région proche).
-3. Copier l'URL **TLS** `rediss://default:...@...upstash.io:6379`.
+### Étapes
 
-### 3. Hébergement gratuit — Render
-
-1. Pousser ce projet sur un dépôt GitHub **public** (voir section 5).
-2. Sur <https://render.com> : **New → Blueprint**.
-3. Connecter le dépôt ; Render lit `render.yaml`.
-4. Renseigner les secrets demandés :
-   - `DATABASE_URL` = URL Neon ;
-   - `REDIS_URL` = URL Upstash (`rediss://...`).
-5. Appliquer le Blueprint et attendre le premier déploiement.
-6. Ouvrir `https://projet001-ledger-demo.onrender.com`.
+1. Pousser le dépôt sur GitHub (déjà fait : voir §5).
+2. Créer un compte gratuit sur <https://render.com> (connexion GitHub).
+3. **New → Blueprint**.
+4. Sélectionner le dépôt `JourapresJour/projet-001-aws-active-active`.
+5. Render lit `render.yaml` et propose les trois ressources ; valider.
+6. Attendre le premier déploiement (5–10 min).
+7. Ouvrir l'URL du service, du type :
+   `https://projet001-ledger-demo.onrender.com`.
 
 ### Limites du gratuit
 
-- Le service Render gratuit **s'endort après 15 min** d'inactivité ; la première
-  requête peut prendre 30–60 s (cold start). C'est normal.
-- Neon/Upstash ont des quotas gratuits ; suffisants pour une démo LinkedIn.
+- Le service web **s'endort après 15 min** d'inactivité ; la première requête
+  peut prendre 30–60 s (cold start). C'est normal.
+- Le PostgreSQL Render gratuit **expire après 30 jours**. Il suffit de recréer
+  la base (ou de resynchroniser le Blueprint) pour prolonger la démo.
+- Redis gratuit : quotas mémoire limités, suffisants pour la démo.
 - Pas d'authentification : n'y mettez aucune donnée réelle.
 - Les comptes créés restent en base entre deux visites.
+
+### Après les 30 jours
+
+Deux options :
+
+- supprimer l'ancienne base et resynchroniser le Blueprint (nouvelle base
+  gratuite) ;
+- ou passer à un PostgreSQL gratuit externe (Neon) et remplacer `DATABASE_URL`
+  dans le dashboard Render — le code ne change pas.
 
 ---
 
@@ -78,19 +84,24 @@ docker compose -f docker-compose.demo.yml down -v
 
 ## 5. Dépôt GitHub
 
-Le projet n'est pas encore un dépôt git. Pour le publier :
+Dépôt public :
+
+<https://github.com/JourapresJour/projet-001-aws-active-active>
+
+Pour mettre à jour :
 
 ```bash
-git init
 git add .
-git commit -m "projet 001: plateforme transactionnelle active-active"
-gh repo create JourapresJour/projet-001-aws-active-active --public --source=. --push
+git commit -m "mise à jour de la démo"
+git push
 ```
+
+Render redéploie automatiquement (`autoDeploy: true`).
 
 Vérifier avant publication :
 
 - aucun fichier `terraform.tfvars` réel ;
-- aucune clé AWS, aucun secret Upstash/Neon ;
+- aucune clé AWS ou secret ;
 - `.gitignore` présent.
 
 ---
@@ -105,7 +116,7 @@ Vérifier avant publication :
 > idempotents avec retry OCC.
 >
 > 🟢 Démo en ligne (gratuite) : `<URL_RENDER>`
-> 💻 Code + Terraform + schéma : `<URL_GITHUB>`
+> 💻 Code + Terraform + schéma : <https://github.com/JourapresJour/projet-001-aws-active-active>
 >
 > La démo en ligne tourne sur PostgreSQL/Redis managés pour rester gratuite ;
 > l'infrastructure AWS réelle est décrite dans Terraform et validée localement.

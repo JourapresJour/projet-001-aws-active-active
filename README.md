@@ -165,10 +165,10 @@ docker compose -f docker-compose.demo.yml up --build
 
 Pour un lien public permanent :
 
-1. créer un PostgreSQL gratuit sur [Neon](https://neon.tech) ;
-2. créer un Redis gratuit sur [Upstash](https://upstash.com) ;
-3. déployer le dépôt sur [Render](https://render.com) via `render.yaml` ;
-4. renseigner `DATABASE_URL` et `REDIS_URL` dans Render.
+1. créer un compte gratuit sur [Render](https://render.com) ;
+2. **New → Blueprint** et sélectionner le dépôt GitHub ;
+3. Render crée le service web, le PostgreSQL et le Redis gratuits à partir de
+   `render.yaml` — aucun secret à saisir.
 
 Guide complet et modèle de post LinkedIn :
 [docs/deploy-free-demo.md](docs/deploy-free-demo.md).
