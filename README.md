@@ -1,5 +1,7 @@
 # Projet 001 — Plateforme transactionnelle mondiale active-active
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/JourapresJour/projet-001-aws-active-active)
+
 > **Niveau :** Architect Pro
 > **Défi :** garantir une cohérence transactionnelle sans conflit multi-région
 > tout en maintenant une latence p99 sous les 20 ms.
@@ -165,10 +167,11 @@ docker compose -f docker-compose.demo.yml up --build
 
 Pour un lien public permanent :
 
-1. créer un compte gratuit sur [Render](https://render.com) ;
-2. **New → Blueprint** et sélectionner le dépôt GitHub ;
-3. Render crée le service web, le PostgreSQL et le Redis gratuits à partir de
-   `render.yaml` — aucun secret à saisir.
+1. ouvrir le bouton **Deploy to Render** ci-dessus (ou
+   [ce lien](https://render.com/deploy?repo=https://github.com/JourapresJour/projet-001-aws-active-active)) ;
+2. se connecter avec GitHub (gratuit) ;
+3. Render lit `render.yaml` et crée le service web, le PostgreSQL et le Redis
+   gratuits — aucun secret à saisir.
 
 Guide complet et modèle de post LinkedIn :
 [docs/deploy-free-demo.md](docs/deploy-free-demo.md).

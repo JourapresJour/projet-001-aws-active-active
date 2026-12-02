@@ -39,13 +39,16 @@ Les URLs sont injectées automatiquement : **aucun secret à copier**.
 
 ### Étapes
 
-1. Pousser le dépôt sur GitHub (déjà fait : voir §5).
-2. Créer un compte gratuit sur <https://render.com> (connexion GitHub).
-3. **New → Blueprint**.
-4. Sélectionner le dépôt `JourapresJour/projet-001-aws-active-active`.
-5. Render lit `render.yaml` et propose les trois ressources ; valider.
-6. Attendre le premier déploiement (5–10 min).
-7. Ouvrir l'URL du service, du type :
+1. Ouvrir le lien de déploiement direct :
+
+   <https://render.com/deploy?repo=https://github.com/JourapresJour/projet-001-aws-active-active>
+
+2. Se connecter avec GitHub (compte gratuit).
+3. Autoriser Render à lire le dépôt si demandé.
+4. Render lit `render.yaml` et propose le service web, le PostgreSQL et le
+   Redis ; cliquer sur **Apply** / **Deploy Blueprint**.
+5. Attendre le premier déploiement (5–10 min).
+6. Ouvrir l'URL du service, du type :
    `https://projet001-ledger-demo.onrender.com`.
 
 ### Limites du gratuit
